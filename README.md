@@ -24,6 +24,17 @@ A RESTful API for managing appointments with user authentication. Built with Nod
 
 ---
 
+## Postman Screenshots
+
+<p align="center">
+  <img alt="Screen Auth" src="assets/Screen - Auth Failed.png" height="340" width="500" style="margin-right: 20px;"/>
+  <img alt="Screen Auth" src="assets/Screen - Fetch Success.png" height="340" width="500"/>
+  <img alt="Screen Auth" src="assets/Screen - Login Success.png" height="340" width="500"style="margin-right: 20px;"/>
+  <img alt="Screen Auth" src="assets/Screen - Fetch Failed.png" height="340" width="500"/>
+
+</p>
+
+
 ## Setup
 
 1. **Clone the repository**
