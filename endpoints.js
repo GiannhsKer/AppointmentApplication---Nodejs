@@ -1,7 +1,9 @@
+require('dotenv').config();
 const express = require('express')
+const bcrypt = require('bcrypt')
 const router = express.Router()
 const { pgPool } = require('./dbConnector')
-
+const { jwtSign, authorizeToken } = require('./authentication')
 
 const getAllAppointments = async (req, res, next) => {
   try {
@@ -56,7 +58,7 @@ const deleteAppointment = async (req, res, next) => {
 
 const updateAppointment = async (req, res, next) => {
   try {
-    const values = [req.body.date, req.params.id ]
+    const values = [req.body.date, req.params.id]
 
     if (values[0] == undefined) {
       return res.status(400).json({ message: 'No fields provided to update' })
@@ -77,8 +79,63 @@ const updateAppointment = async (req, res, next) => {
   }
 }
 
+const registerUser = async (req, res, next) => {
+  try {
+    const username = req.body.username;
+    const hashedPassword = await bcrypt.hash(req.body.password, 10)
+    const credentials = [username, hashedPassword]
 
-router.route('/appointments/').get(getAllAppointments).post(postAppointment)
+    if (credentials.length < 2) {
+      return res.status(400).json({ message: 'No credentials provided' });
+    }
+
+    const queryText = `INSERT INTO users(username, password) VALUES($1, $2)`;
+    const registerSuccessful = await pgPool.query(queryText, credentials);
+    if (registerSuccessful) {
+      return res.status(201).json({ message: `User registered successfully : ${username}`, statusCode: 201 });
+    }
+
+    return res.status(401).json({ message: `Error registering user : ${username}`, statusCode: 401 });
+  } catch (error) {
+    next(error)
+  }
+}
+
+const loginUser = async (req, res, next) => {
+  try {
+
+    const { username, password } = req.body;
+    if (!username || !password) {
+      return res.status(400).json({ message: 'No credentials provided' });
+    }
+
+    const { rows } = await pgPool.query('SELECT password FROM users WHERE username = $1', [username]);
+
+    const { password: hashedPassword } = rows[0];
+
+    if (!hashedPassword) {
+      return res.status(401).json({ message: `${username} not found`, statusCode: 401 })
+    }
+    const isMatch = await bcrypt.compare(password, hashedPassword);
+
+    if (isMatch) {
+      const token = jwtSign(username)
+
+      return res.status(201).json({ message: `Welcome ${username}! here is your token : ${token} Expires in 1h !!`, statusCode: 201 })
+    }
+
+    return res.status(401).json({ message: `Verification failed for username = ${username}`, statusCode: 401 })
+  } catch (error) {
+    next(error)
+  }
+}
+
+router.route('/users/register').post(registerUser)
+router.route('/users/login').post(loginUser)
+
+router.use(authorizeToken);
+
+router.route('/appointments').get(getAllAppointments).post(postAppointment)
 router.route('/appointments/:id').get(getAppointment).delete(deleteAppointment).patch(updateAppointment)
 
 module.exports = router

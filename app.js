@@ -12,7 +12,7 @@ app.use(express.json());
 
 // routes
 
-app.use('/api/v1/', routes);
+app.use('/api/v1', routes);
 
 app.use(notFound);
 app.use(errorHandler);
