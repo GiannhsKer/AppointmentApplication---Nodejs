@@ -4,7 +4,7 @@ const notFound = (req, res) => {
 }
 
 const errorHandler = (err, req, res, next) => {
-  // If we’ve already started sending the response, don’t try to send another one 
+  // If we've already started sending the response, don't try to send another one 
   // — instead, pass the error to the default Express error handler.
   if (res.headersSent) return next(err)
 
@@ -14,24 +14,28 @@ const errorHandler = (err, req, res, next) => {
     message: err.message,
     stack: err.stack,
     code: err.code,
-    detail: err.detail,
+    name: err.name,
     statusCode: err.statusCode || 500
   })
 
-  // Postgres common constraint errors
-  switch (err.code) {
-    case '23505':
-      return res.status(400).json({ error: err.detail, statusCode: 400 })
-    case '22008':
-      return res.status(400).json({ error: err.stack.split('\n')[0], statusCode: 400 })
-    case '22P02':
-      return res.status(400).json({ error: err.stack.split('\n')[0], statusCode: 400 })
-    default:
-      break;
+  // Mongoose validation errors
+  if (err.name === 'ValidationError') {
+    return res.status(400).json({ error: err.message, statusCode: 400 })
   }
 
-  if (err.code && /^(22|23)/.test(err.code)) {
-    return res.status(400).json({ error: 'Database constraint error', statusCode: 400 })
+  // Mongoose cast errors (invalid ObjectId)
+  if (err.name === 'CastError') {
+    return res.status(400).json({ error: 'Invalid appointment ID format', statusCode: 400 })
+  }
+
+  // MongoDB duplicate key error
+  if (err.code === 11000) {
+    return res.status(400).json({ error: 'Duplicate entry', statusCode: 400 })
+  }
+
+  // MongoDB connection errors
+  if (err.name === 'MongoServerError' || err.name === 'MongoNetworkError') {
+    return res.status(500).json({ error: 'Database connection error', statusCode: 500 })
   }
 
   return res.status(500).json({ error: 'Something went wrong, please try again', statusCode: 500 })

@@ -16,8 +16,9 @@ const authorizeToken = (req, res, next) => {
 
    jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
       if (err) return res.status(403).json({ error: 'Authorization failed' });
+      req.user = user;
+      return next();
    })
-   next();
 }
 
 const jwtSign = (username) => {

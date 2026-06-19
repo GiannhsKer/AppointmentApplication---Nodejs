@@ -1,21 +1,15 @@
-const { Pool } = require('pg')
+const mongoose = require('mongoose');
 
-// PostgreSQL pool
-const pgPool = new Pool({
-  host: process.env.PG_HOST,
-  port: process.env.PG_PORT,
-  user: process.env.PG_USER,
-  password: process.env.PG_PASSWORD,
-  database: process.env.PG_DATABASE
-});
-
-const connectPg = async () => {
-  await pgPool.connect()
-  .then(client => {
-    console.log('Connected to PostgreSQL');
-    client.release(); // release connection back to the pool
-  })
-  .catch(err => console.error('Connection error', err.stack));
+// MongoDB connection for appointments
+const connectMongo = async () => {
+  try {
+    const mongoUri = process.env.MONGO_URI || `mongodb://${process.env.MONGO_HOST || 'localhost'}:${process.env.MONGO_PORT || '27017'}/${process.env.MONGO_DATABASE || 'appointments'}`;
+    await mongoose.connect(mongoUri);
+    console.log('Connected to MongoDB');
+  } catch (err) {
+    console.error('MongoDB connection error:', err.stack);
+    throw err;
+  }
 }
 
-module.exports = { connectPg, pgPool }
+module.exports = { connectMongo }

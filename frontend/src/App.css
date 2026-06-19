@@ -1,0 +1,119 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+}
+
+.app-header {
+  background: var(--raw-black);
+  border-bottom: 3px solid var(--raw-red);
+  padding: 1.5rem 2rem;
+  box-shadow: 0 4px 6px rgba(220, 38, 38, 0.3);
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.logo {
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: var(--raw-white);
+  text-shadow: 2px 2px 4px rgba(220, 38, 38, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-emoji {
+  font-size: 1.5rem;
+  filter: drop-shadow(0 0 3px var(--raw-red));
+}
+
+.tagline {
+  color: var(--raw-white);
+  font-size: 1rem;
+  opacity: 0.9;
+}
+
+.logout-btn {
+  background: var(--raw-red);
+  color: var(--raw-white);
+  border: 2px solid var(--raw-red);
+  padding: 0.5rem 1.5rem;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.logout-btn:hover {
+  background: transparent;
+  color: var(--raw-red);
+  transform: scale(1.05);
+}
+
+.app-main {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.calendar-section,
+.map-section {
+  margin-bottom: 3rem;
+}
+
+.section-title {
+  font-size: 2rem;
+  color: var(--raw-white);
+  margin-bottom: 0.5rem;
+  text-shadow: 1px 1px 2px var(--raw-red);
+}
+
+.section-subtitle {
+  color: var(--raw-white);
+  opacity: 0.8;
+  margin-bottom: 1.5rem;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-size: 1.5rem;
+  color: var(--raw-white);
+}
+
+/* Decorative elements */
+.app-main::before {
+  content: '⚒️';
+  position: fixed;
+  top: 10%;
+  left: 5%;
+  font-size: 3rem;
+  opacity: 0.1;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app-main::after {
+  content: '🔨';
+  position: fixed;
+  bottom: 20%;
+  right: 5%;
+  font-size: 3rem;
+  opacity: 0.1;
+  z-index: 0;
+  pointer-events: none;
+}

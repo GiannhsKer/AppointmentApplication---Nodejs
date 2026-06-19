@@ -1,12 +1,19 @@
 require('dotenv').config();
+
 const express = require('express');
+const cors = require('cors');
 const app = express();
 const routes = require('./endpoints');
-const { connectPg } = require('./dbConnector');
+const { connectMongo } = require('./dbConnector');
 const { errorHandler, notFound } = require('./errorHandler');
 
 // middleware
 
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(express.static('./public'));
 app.use(express.json());
 
@@ -21,7 +28,7 @@ const port = process.env.PORT || 5000;
 
 const start = async () => {
   try {
-    await connectPg();
+    await connectMongo();
     app.listen(port, () =>
       console.log(`Server is listening on port ${port}...`)
     );

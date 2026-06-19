@@ -1,0 +1,75 @@
+.footer {
+  background: var(--raw-black);
+  border-top: 3px solid var(--raw-red);
+  color: var(--raw-white);
+  padding: 2rem 1rem;
+  margin-top: auto;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.footer-section h3 {
+  color: var(--raw-red);
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-section h4 {
+  color: var(--raw-white);
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.footer-section p {
+  color: var(--raw-white);
+  opacity: 0.9;
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+}
+
+.footer-link {
+  color: var(--raw-blue);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.footer-link:hover {
+  color: var(--raw-red);
+  text-decoration: underline;
+}
+
+.footer-bottom {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  color: var(--raw-white);
+  opacity: 0.7;
+}
+
+/* Decorative fence pattern */
+.footer::before {
+  content: '⚒️🔨✂️';
+  display: block;
+  text-align: center;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  opacity: 0.3;
+  letter-spacing: 1rem;
+}
+
+

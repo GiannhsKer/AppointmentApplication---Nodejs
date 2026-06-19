@@ -1,0 +1,84 @@
+.calendar-container {
+  background: var(--raw-white);
+  border: 3px solid var(--raw-red);
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+
+.calendar-placeholder {
+  background: var(--raw-gray);
+  border: 2px solid var(--raw-red);
+  border-radius: 8px;
+  padding: 3rem;
+  text-align: center;
+  color: var(--raw-white);
+  font-size: 1.2rem;
+}
+
+/* Override react-big-calendar styles */
+.rbc-calendar {
+  background: var(--raw-white);
+  color: var(--raw-black);
+}
+
+.rbc-header {
+  background: var(--raw-black);
+  color: var(--raw-white);
+  padding: 0.75rem;
+  border-bottom: 2px solid var(--raw-red);
+  font-weight: bold;
+}
+
+.rbc-today {
+  background-color: rgba(220, 38, 38, 0.1) !important;
+}
+
+.rbc-off-range-bg {
+  background: var(--raw-light-gray);
+}
+
+.rbc-event {
+  border-radius: 4px;
+  padding: 2px 5px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.rbc-event:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.rbc-toolbar {
+  margin-bottom: 1rem;
+}
+
+.rbc-toolbar button {
+  background: var(--raw-black);
+  color: var(--raw-white);
+  border: 2px solid var(--raw-red);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.rbc-toolbar button:hover {
+  background: var(--raw-red);
+  color: var(--raw-white);
+}
+
+.rbc-toolbar button.rbc-active {
+  background: var(--raw-red);
+  color: var(--raw-white);
+}
+
+.rbc-toolbar-label {
+  font-weight: bold;
+  color: var(--raw-black);
+  font-size: 1.1rem;
+}
+
+
