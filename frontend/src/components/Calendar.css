@@ -1,84 +1,187 @@
 .calendar-container {
-  background: var(--raw-white);
-  border: 3px solid var(--raw-red);
-  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   padding: 1rem;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+  overflow-x: auto;
 }
 
 .calendar-placeholder {
-  background: var(--raw-gray);
-  border: 2px solid var(--raw-red);
-  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   padding: 3rem;
   text-align: center;
-  color: var(--raw-white);
-  font-size: 1.2rem;
+  color: var(--muted);
 }
 
-/* Override react-big-calendar styles */
+/* react-big-calendar overrides */
 .rbc-calendar {
-  background: var(--raw-white);
-  color: var(--raw-black);
+  color: var(--ink);
+  min-width: 640px;
 }
 
 .rbc-header {
-  background: var(--raw-black);
-  color: var(--raw-white);
-  padding: 0.75rem;
-  border-bottom: 2px solid var(--raw-red);
-  font-weight: bold;
+  padding: 0.5rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
+/* Today's column */
 .rbc-today {
-  background-color: rgba(220, 38, 38, 0.1) !important;
+  background-color: #fff3c9;
+}
+
+.rbc-header.rbc-today {
+  background: var(--ink);
+  color: #fff;
+}
+
+.rbc-blocked-day,
+.rbc-day-slot.rbc-blocked-day {
+  background: repeating-linear-gradient(135deg, #f0eeea 0 6px, #e4e1db 6px 12px);
+}
+
+/* Columns picked with click / double click (or the day whose header was clicked) */
+.rbc-selected-day,
+.rbc-day-slot.rbc-selected-day,
+.rbc-header.rbc-selected-day {
+  background: #d9e6f7;
+  color: var(--ink);
+}
+
+/* Day headers are buttons that open the "close day" dialog */
+.rbc-header .rbc-button-link {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.rbc-header .rbc-button-link:hover {
+  text-decoration: underline;
+}
+
+/* Let the header row grow to fit the "closed" line instead of clipping it */
+.rbc-time-header-cell {
+  flex-shrink: 0;
+}
+
+.day-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.day-header-closed {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--danger);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rbc-header.rbc-today .day-header-closed {
+  color: #ffb3a8;
+}
+
+/* No drag-to-select highlight: selection is by whole days */
+.rbc-slot-selection {
+  display: none;
 }
 
 .rbc-off-range-bg {
-  background: var(--raw-light-gray);
+  background: var(--paper);
 }
 
-.rbc-event {
+.rbc-event,
+.rbc-day-slot .rbc-background-event {
+  background: var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 4px;
   padding: 2px 5px;
-  cursor: pointer;
-  transition: transform 0.2s;
+  font-size: 0.8rem;
 }
 
-.rbc-event:hover {
-  transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+.rbc-event.rbc-selected {
+  background: var(--ink-soft);
+}
+
+/* One hour block = 120px, so a 20-minute appointment is exactly a third of it (40px):
+   time on the first line, name on the second. */
+.rbc-time-content .rbc-timeslot-group {
+  min-height: 120px;
+}
+
+/* Only the hour lines; afternoon slots start at :30, so 20-minute lines would cut through them. */
+.rbc-day-slot .rbc-time-slot {
+  border-top: none;
+}
+
+.rbc-day-slot .rbc-event {
+  flex-flow: column nowrap;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 7px;
+  border-color: var(--surface);
+}
+
+.rbc-day-slot .rbc-event-label {
+  width: 100%;
+  line-height: 1.15;
+  font-size: 0.7rem;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long names are cut with "…" */
+.rbc-day-slot .rbc-event-content {
+  flex: none;
+  height: auto;
+  min-height: 0;
+  width: 100%;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rbc-toolbar {
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
 
+.rbc-toolbar .rbc-toolbar-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  text-transform: uppercase;
+}
+
 .rbc-toolbar button {
-  background: var(--raw-black);
-  color: var(--raw-white);
-  border: 2px solid var(--raw-red);
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
+  color: var(--ink);
+  border-color: var(--line-strong);
   cursor: pointer;
-  font-weight: bold;
-  transition: all 0.3s;
 }
 
-.rbc-toolbar button:hover {
-  background: var(--raw-red);
-  color: var(--raw-white);
+.rbc-toolbar button:hover,
+.rbc-toolbar button:focus {
+  background: var(--paper);
+  border-color: var(--ink);
 }
 
-.rbc-toolbar button.rbc-active {
-  background: var(--raw-red);
-  color: var(--raw-white);
+.rbc-toolbar button.rbc-active,
+.rbc-toolbar button.rbc-active:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow: none;
 }
-
-.rbc-toolbar-label {
-  font-weight: bold;
-  color: var(--raw-black);
-  font-size: 1.1rem;
-}
-
-

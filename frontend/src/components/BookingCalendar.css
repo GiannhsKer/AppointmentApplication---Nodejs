@@ -1,0 +1,261 @@
+/* Dark booking card; all its colors are defined here. */
+.booking-card {
+  --bc-surface: #141414;
+  --bc-cell: #1d1d1c;
+  --bc-border: #2c2c2a;
+  --bc-border-strong: #4a4845;
+  --bc-text: #f2f0ec;
+  --bc-muted: #9a978f;
+  --bc-faint: #55534f;
+  --bc-available: #7fd3a2;
+
+  background: var(--bc-surface);
+  color: var(--bc-text);
+  border: 1px solid var(--bc-border);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+
+@media (min-width: 720px) {
+  .booking-card {
+    padding: 2rem;
+  }
+}
+
+.booking-card h2,
+.booking-card h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.booking-hint {
+  color: var(--bc-muted);
+  font-size: 0.925rem;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Two-week grid ---------- */
+.calendar-head {
+  margin-bottom: 1.5rem;
+}
+
+.calendar-title {
+  font-size: clamp(1.8rem, 4.5vw, 2.4rem);
+}
+
+.calendar-range {
+  color: var(--bc-muted);
+  margin-top: 0.25rem;
+}
+
+.month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.month-title {
+  font-size: 1.5rem;
+}
+
+.month-nav {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bc-border-strong);
+  background: transparent;
+  color: var(--bc-text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.month-nav:hover:not(:disabled) {
+  border-color: var(--bc-text);
+}
+
+.month-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.weekdays {
+  margin-bottom: 8px;
+}
+
+.weekdays span {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bc-muted);
+}
+
+.days.is-loading {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.day {
+  min-height: 64px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0.5rem 0.25rem;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--bc-text);
+  cursor: pointer;
+  transition: border-color 0.12s, background-color 0.12s;
+}
+
+@media (min-width: 720px) {
+  .day {
+    min-height: 84px;
+  }
+}
+
+.day-num {
+  font-weight: 600;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-label {
+  max-width: 100%;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  color: var(--bc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-open {
+  background: var(--bc-cell);
+  border-color: var(--bc-border);
+}
+
+.day-open .day-label {
+  color: var(--bc-available);
+  font-weight: 600;
+}
+
+.day-open:hover {
+  border-color: var(--bc-text);
+}
+
+.day-full .day-num,
+.day-closed .day-num,
+.day-later .day-num,
+.day-past .day-num {
+  font-weight: 400;
+  color: var(--bc-faint);
+}
+
+.day-full .day-num {
+  text-decoration: line-through;
+}
+
+.day:disabled {
+  cursor: default;
+}
+
+.day.is-today .day-num {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.day.is-selected {
+  background: var(--bc-text);
+  border-color: var(--bc-text);
+}
+
+.day.is-selected .day-num,
+.day.is-selected .day-label {
+  color: #111;
+}
+
+@media (max-width: 480px) {
+  .day-label {
+    display: none;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+  color: var(--bc-muted);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.dot-open {
+  background: var(--bc-cell);
+  border: 1.5px solid var(--bc-border-strong);
+}
+
+.dot-full {
+  background: repeating-linear-gradient(135deg, var(--bc-faint) 0 2px, transparent 2px 4px);
+  border: 1px solid var(--bc-faint);
+}
+
+.dot-closed {
+  background: transparent;
+  border: 1px dashed var(--bc-faint);
+}
+
+.booking-card > .alert {
+  margin-top: 1rem;
+}
+
+/* ---------- Confirmation ---------- */
+.booking-confirmed {
+  max-width: 560px;
+  text-align: center;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.booking-confirmed h3 {
+  font-size: 2rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.confirmed-when {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.booking-confirmed .booking-hint {
+  margin-bottom: 1.5rem;
+}

@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { apiService } from '../services/api';
+import { apiService, ApiError } from '../services/api';
 import './Login.css';
 
 interface LoginProps {
   onLogin: () => void;
 }
 
+// Admin sign-in. The single admin account is ADMIN_USERNAME / ADMIN_PASSWORD in backend/.env.
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
-  const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,17 +19,15 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     setLoading(true);
 
     try {
-      if (isLogin) {
-        await apiService.login(username, password);
-        onLogin();
-      } else {
-        await apiService.register(username, password);
-        // Auto-login after registration
-        await apiService.login(username, password);
-        onLogin();
-      }
-    } catch (err: any) {
-      setError(err.message || 'Authentication failed');
+      await apiService.login(username, password);
+      onLogin();
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 401 ? 'Λάθος όνομα χρήστη ή κωδικός.' :
+        err instanceof ApiError && err.status === 429 ? 'Πολλές αποτυχημένες προσπάθειες. Δοκίμασε ξανά σε 15 λεπτά.' :
+        err instanceof ApiError && err.status === 503 ? 'Η σύνδεση διαχειριστή δεν έχει ρυθμιστεί στον server.' :
+        'Αποτυχία σύνδεσης. Δοκίμασε ξανά.'
+      );
     } finally {
       setLoading(false);
     }
@@ -37,61 +35,46 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
   return (
     <div className="login-container">
-      <div className="login-box">
+      <div className="login-box light">
         <div className="login-header">
-          <h1>✂️ Raw Chisel</h1>
-          <p>Barbershop Appointment System</p>
+          <p className="eyebrow">Μόνο για διαχειριστές</p>
+          <h1>Σύνδεση</h1>
         </div>
-        
+
         <form onSubmit={handleSubmit} className="login-form">
-          <div className="form-group">
-            <label htmlFor="username">Username</label>
+          <div className="field">
+            <label htmlFor="username">Όνομα χρήστη</label>
             <input
               id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
               required
-              placeholder="Enter username"
             />
           </div>
-          
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
+
+          <div className="field">
+            <label htmlFor="password">Κωδικός</label>
             <input
               id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
               required
-              placeholder="Enter password"
             />
           </div>
-          
-          {error && <div className="error-message">{error}</div>}
-          
-          <button type="submit" className="btn-primary" disabled={loading}>
-            {loading ? 'Loading...' : isLogin ? 'Login' : 'Register'}
+
+          {error && <div className="alert">{error}</div>}
+
+          <button type="submit" className="btn" disabled={loading}>
+            {loading ? 'Σύνδεση…' : 'Σύνδεση'}
           </button>
         </form>
-        
-        <div className="login-footer">
-          <button
-            type="button"
-            className="btn-link"
-            onClick={() => {
-              setIsLogin(!isLogin);
-              setError('');
-            }}
-          >
-            {isLogin ? "Don't have an account? Register" : 'Already have an account? Login'}
-          </button>
-        </div>
       </div>
     </div>
   );
 };
 
 export default Login;
-
-

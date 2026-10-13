@@ -140,4 +140,3 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
->>>>>>> e8f99a56a3ee9fab1100dad2ecc4dfa2fe30c689

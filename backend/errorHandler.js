@@ -18,6 +18,11 @@ const errorHandler = (err, req, res, next) => {
     statusCode: err.statusCode || 500
   })
 
+  // Malformed JSON request body
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON body', statusCode: 400 })
+  }
+
   // Mongoose validation errors
   if (err.name === 'ValidationError') {
     return res.status(400).json({ error: err.message, statusCode: 400 })

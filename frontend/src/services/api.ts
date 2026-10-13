@@ -1,31 +1,90 @@
-const API_BASE_URL = 'http://localhost:5000/api/v1';
+// Set VITE_API_BASE_URL (e.g. in frontend/.env.production) when the API is not on localhost:5000.
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api/v1';
 
 export interface Appointment {
   _id: string;
   name: string;
+  phone?: string;
   date: string;
   createdAt?: string;
   updatedAt?: string;
 }
 
-export interface User {
-  username: string;
-  password: string;
+export class ApiError extends Error {
+  status: number;
+  field?: string; // form field the error refers to, when the backend says so
+
+  constructor(message: string, status: number, field?: string) {
+    super(message);
+    this.status = status;
+    this.field = field;
+  }
 }
 
-class ApiService {
-  private getAuthToken(): string | null {
-    return localStorage.getItem('token');
-  }
+export interface Slot {
+  time: string; // 'HH:MM', shop local time
+  start: string; // ISO instant
+  available: boolean;
+}
 
+export interface DayAvailability {
+  date: string; // 'YYYY-MM-DD'
+  closed: boolean;
+  reason: string | null; // holiday name or 'Κλειστά'
+  slots: Slot[];
+}
+
+export interface AvailabilityResponse {
+  slotMinutes: number;
+  window: { first: string; last: string }; // bookable range for customers, 'YYYY-MM-DD'
+  trial: boolean; // server in trial mode without sandbox keys: bookings need no payment
+  days: DayAvailability[];
+}
+
+export interface BlockedDay {
+  _id: string;
+  date: string; // 'YYYY-MM-DD'
+  reason?: string;
+}
+
+// Normally the slot is held and the customer must pay at `checkoutUrl` (Revolut) to confirm it.
+// In trial mode the booking is confirmed straight away (`confirmed: true`, no checkout).
+export type BookingResponse =
+  | { bookingId: string; checkoutUrl: string; confirmed?: false }
+  | { bookingId: string; confirmed: true; date: string };
+
+export interface BookingStatusResponse {
+  status: 'confirmed' | 'pending' | 'failed' | 'not_found';
+  date?: string;
+}
+
+// Admin auth is HTTP Basic: the encoded credentials are kept in sessionStorage (cleared when the
+// browser closes) and sent with every request.
+const AUTH_KEY = 'adminAuth';
+
+// base64 of UTF-8 bytes (btoa alone fails on non-Latin characters such as Greek).
+const basicAuth = (username: string, password: string) => {
+  const bytes = new TextEncoder().encode(`${username}:${password}`);
+  return 'Basic ' + btoa(String.fromCharCode(...bytes));
+};
+
+const readAuth = (): string | null => {
+  try {
+    return sessionStorage.getItem(AUTH_KEY);
+  } catch {
+    return null;
+  }
+};
+
+class ApiService {
   private async request<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
-    const token = this.getAuthToken();
+    const auth = readAuth();
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
+      ...(auth && { Authorization: auth }),
       ...options.headers,
     };
 
@@ -36,41 +95,48 @@ class ApiService {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ error: 'Unknown error' }));
-      throw new Error(error.error || error.message || 'Request failed');
+      throw new ApiError(error.error || error.message || 'Request failed', response.status, error.field);
     }
 
+    // DELETE returns 204 with no body.
+    if (response.status === 204) return undefined as T;
     return response.json();
   }
 
-  // Auth endpoints
-  async register(username: string, password: string): Promise<{ message: string; statusCode: number }> {
-    return this.request('/users/register', {
+  // Public endpoints
+  async getAvailability(from: string, to: string): Promise<AvailabilityResponse> {
+    return this.request<AvailabilityResponse>(`/availability?from=${from}&to=${to}`);
+  }
+
+  async createBooking(name: string, phone: string, start: string): Promise<BookingResponse> {
+    return this.request<BookingResponse>('/bookings', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ name, phone, start }),
     });
   }
 
-  async login(username: string, password: string): Promise<{ message: string; statusCode: number }> {
-    const response = await this.request<{ message: string; statusCode: number }>('/users/login', {
-      method: 'POST',
-      body: JSON.stringify({ username, password }),
-    });
-    
-    // Extract token from message (format: "Welcome {username}! here is your token : {token} Expires in 1h !!")
-    const tokenMatch = response.message.match(/token : ([^\s]+)/);
-    if (tokenMatch) {
-      localStorage.setItem('token', tokenMatch[1]);
-    }
-    
-    return response;
+  async getBookingStatus(bookingId: string): Promise<BookingStatusResponse> {
+    return this.request<BookingStatusResponse>(`/bookings/${encodeURIComponent(bookingId)}`);
+  }
+
+  // Admin sign-in: checks the credentials against the server and keeps them for later requests.
+  async login(username: string, password: string): Promise<void> {
+    const auth = basicAuth(username, password);
+    await this.request<{ username: string }>('/admin/session', { headers: { Authorization: auth } });
+    sessionStorage.setItem(AUTH_KEY, auth);
   }
 
   logout(): void {
-    localStorage.removeItem('token');
+    try {
+      sessionStorage.removeItem(AUTH_KEY);
+    } catch {
+      // storage unavailable: nothing stored
+    }
   }
 
+  // True when credentials are stored; the server verifies them on every request (401 -> logout).
   isAuthenticated(): boolean {
-    return !!this.getAuthToken();
+    return readAuth() !== null;
   }
 
   // Appointment endpoints
@@ -94,6 +160,24 @@ class ApiService {
 
   async deleteAppointment(id: string): Promise<void> {
     return this.request(`/appointments/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Blocked days (admin)
+  async getBlockedDays(): Promise<BlockedDay[]> {
+    return this.request<BlockedDay[]>('/blocked-days');
+  }
+
+  async blockDay(date: string, reason: string): Promise<{ blockedDay: BlockedDay; appointmentsOnDay: number }> {
+    return this.request('/blocked-days', {
+      method: 'POST',
+      body: JSON.stringify({ date, reason }),
+    });
+  }
+
+  async unblockDay(date: string): Promise<void> {
+    return this.request(`/blocked-days/${date}`, {
       method: 'DELETE',
     });
   }

@@ -28,7 +28,7 @@ The frontend is configured to connect to the backend at `http://localhost:5000/a
 Make sure your backend is running before using the frontend:
 
 ```bash
-# In the root directory
+cd backend
 npm start
 ```
 

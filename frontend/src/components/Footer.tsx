@@ -1,47 +1,54 @@
+import { SHOP } from '../shopInfo';
+import Map from './Map';
 import './Footer.css';
 
-interface FooterProps {
-  address: string;
-  phone: string;
-}
+const Footer: React.FC = () => {
+  const year = new Date().getFullYear();
 
-const Footer: React.FC<FooterProps> = ({ address, phone }) => {
   return (
-    <footer className="footer">
-      <div className="footer-content">
-        <div className="footer-section">
-          <h3>✂️ Raw Chisel</h3>
-          <p>Premium Barbershop Experience</p>
+    <footer className="footer" id="location">
+      <div className="container footer-content">
+        <div className="footer-info">
+          <div className="footer-brand">
+            <img src="/favicon-192.png" alt="" className="footer-logo logo-on-dark" />
+            <div>
+              <p className="footer-name">RawChisel Barbershop</p>
+              <p className="footer-muted">Κοζάνη</p>
+            </div>
+          </div>
+
+          <div className="footer-columns">
+            <div>
+              <h4>Επικοινωνία</h4>
+              <p>{SHOP.address}</p>
+              <p><a href={SHOP.phoneHref}>{SHOP.phone}</a></p>
+            </div>
+
+            <div>
+              <h4>Ωράριο</h4>
+              {/* Two columns: all time ranges start on the same line; "Κλειστά" is centred under them. */}
+              <div className="footer-hours">
+                {SHOP.hours.map((h) => (
+                  <div className="footer-hours-row" key={h.days}>
+                    <span className="footer-muted">{h.days}</span>
+                    <span className={h.time[0] === 'Κλειστά' ? 'footer-closed' : ''}>
+                      {h.time.map((t) => <span key={t} className="footer-range">{t}</span>)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-        
-        <div className="footer-section">
-          <h4>📍 Address</h4>
-          <p>{address}</p>
-        </div>
-        
-        <div className="footer-section">
-          <h4>📞 Contact</h4>
-          <p>
-            <a href={`tel:${phone}`} className="footer-link">
-              {phone}
-            </a>
-          </p>
-        </div>
-        
-        <div className="footer-section">
-          <h4>🕐 Hours</h4>
-          <p>Mon - Sat: 9:00 AM - 6:00 PM</p>
-          <p>Sun: Closed</p>
-        </div>
+
+        <Map query={SHOP.mapQuery} />
       </div>
-      
-      <div className="footer-bottom">
-        <p>&copy; 2024 Raw Chisel Barbershop. All rights reserved.</p>
+
+      <div className="container footer-bottom">
+        <p>© {year} RawChisel Barbershop. Με επιφύλαξη παντός δικαιώματος.</p>
       </div>
     </footer>
   );
 };
 
 export default Footer;
-
-

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { Appointment } from '../services/api';
+import { useEffect, useState } from 'react';
+import { apiService, type Appointment, type DayAvailability, type Slot } from '../services/api';
 import './TimeSlotModal.css';
 
 interface TimeSlotModalProps {
@@ -7,105 +7,109 @@ interface TimeSlotModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSlotSelected: (date: Date) => void;
+  onCancelAppointment: () => void;
 }
+
+// 'YYYY-MM-DD' of a moment in Athens time.
+const athensKey = (date: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(date);
+const todayKey = () => athensKey(new Date());
 
 const TimeSlotModal: React.FC<TimeSlotModalProps> = ({
   appointment,
   isOpen,
   onClose,
   onSlotSelected,
+  onCancelAppointment,
 }) => {
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [selectedTime, setSelectedTime] = useState<string>('');
+  // Starts on the appointment's current day, with that day's free slots loaded.
+  const [dateKey, setDateKey] = useState(() => athensKey(new Date(appointment.date)));
+  const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
+  // Availability of the last loaded date; it only counts while that date is still the picked one.
+  const [loaded, setLoaded] = useState<{ key: string; day: DayAvailability | null; error: string } | null>(null);
+  const current = loaded?.key === dateKey ? loaded : null;
+  const day = current?.day ?? null;
+  const error = current?.error ?? '';
+  const loadingDay = Boolean(dateKey) && !current;
+
+  // Slots come from the backend, so opening hours and holidays match the public booking page.
+  useEffect(() => {
+    if (!isOpen || !dateKey) return;
+    let active = true;
+    apiService.getAvailability(dateKey, dateKey)
+      .then((data) => { if (active) setLoaded({ key: dateKey, day: data.days[0] ?? null, error: '' }); })
+      .catch((err) => {
+        if (active) setLoaded({ key: dateKey, day: null, error: err instanceof Error ? err.message : 'Αποτυχία φόρτωσης διαθεσιμότητας' });
+      });
+    return () => { active = false; };
+  }, [isOpen, dateKey]);
 
   if (!isOpen) return null;
 
-  // Generate 20-minute time slots for the selected date
-  const generateTimeSlots = (): string[] => {
-    const slots: string[] = [];
-    const startHour = 9; // 9 AM
-    const endHour = 18; // 6 PM
-
-    for (let hour = startHour; hour < endHour; hour++) {
-      for (let minute = 0; minute < 60; minute += 20) {
-        const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-        slots.push(timeString);
-      }
-    }
-    return slots;
-  };
-
-  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const date = new Date(e.target.value);
-    setSelectedDate(date);
-    setSelectedTime('');
-  };
-
-  const handleTimeSelect = (time: string) => {
-    setSelectedTime(time);
-  };
-
   const handleConfirm = () => {
-    if (!selectedDate || !selectedTime) {
-      alert('Please select both date and time');
-      return;
-    }
-
-    const [hours, minutes] = selectedTime.split(':').map(Number);
-    const newDate = new Date(selectedDate);
-    newDate.setHours(hours, minutes, 0, 0);
-
-    onSlotSelected(newDate);
+    if (selectedSlot) onSlotSelected(new Date(selectedSlot.start));
   };
-
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-content light" role="dialog" aria-modal="true" aria-labelledby="reschedule-title" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>✂️ Reschedule Appointment</h2>
-          <button className="close-btn" onClick={onClose}>×</button>
+          <h2 id="reschedule-title">Αλλαγή ραντεβού</h2>
+          <button className="close-btn" onClick={onClose} aria-label="Κλείσιμο">×</button>
         </div>
         <div className="modal-body">
-          <p className="appointment-info">
-            <strong>Current:</strong> {appointment.name} - {new Date(appointment.date).toLocaleString()}
-          </p>
-          
-          <div className="form-group">
-            <label htmlFor="date-picker">Select Date:</label>
-            <input
-              id="date-picker"
-              type="date"
-              min={new Date().toISOString().split('T')[0]}
-              onChange={handleDateChange}
-              className="date-input"
-            />
+          <div className="appointment-info">
+            <strong>{appointment.name}</strong>
+            {appointment.phone && (
+              <> · <a href={`tel:${appointment.phone.replace(/\s/g, '')}`}>{appointment.phone}</a></>
+            )}
+            <div className="appointment-when">
+              {new Date(appointment.date).toLocaleString('el-GR', {
+                weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+              })}
+            </div>
           </div>
 
-          {selectedDate && (
-            <div className="form-group">
-              <label>Select 20-minute Time Slot:</label>
-              <div className="time-slots-grid">
-                {generateTimeSlots().map((slot) => (
-                  <button
-                    key={slot}
-                    className={`time-slot-btn ${selectedTime === slot ? 'selected' : ''}`}
-                    onClick={() => handleTimeSelect(slot)}
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
+          <div className="field">
+            <label htmlFor="date-picker">Νέα ημερομηνία</label>
+            <input id="date-picker" type="date" min={todayKey()} value={dateKey} onChange={(e) => { setDateKey(e.target.value); setSelectedSlot(null); }} />
+          </div>
+
+          {loadingDay && <p className="modal-note">Φόρτωση…</p>}
+          {error && <p className="alert">{error}</p>}
+          {day?.closed && <p className="modal-note">Κλειστά: {day.reason}</p>}
+          {day && !day.closed && (
+            <div className="modal-slots">
+              <p className="modal-label">Ελεύθερες ώρες</p>
+              {day.slots.some((s) => s.available) ? (
+                <div className="time-slots-grid">
+                  {day.slots.filter((s) => s.available).map((slot) => (
+                    <button
+                      key={slot.start}
+                      className={`time-slot-btn ${selectedSlot?.start === slot.start ? 'selected' : ''}`}
+                      onClick={() => setSelectedSlot(slot)}
+                    >
+                      {slot.time}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="modal-note">Δεν υπάρχουν ελεύθερες ώρες.</p>
+              )}
             </div>
           )}
 
           <div className="modal-actions">
-            <button className="btn-cancel" onClick={onClose}>
-              Cancel
+            <button className="btn-danger" onClick={onCancelAppointment}>
+              Ακύρωση ραντεβού
             </button>
-            <button className="btn-confirm" onClick={handleConfirm} disabled={!selectedDate || !selectedTime}>
-              Confirm Reschedule
-            </button>
+            <div className="modal-actions-right">
+              <button className="btn btn-outline" onClick={onClose}>
+                Κλείσιμο
+              </button>
+              <button className="btn" onClick={handleConfirm} disabled={!selectedSlot}>
+                Αποθήκευση
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -114,4 +118,3 @@ const TimeSlotModal: React.FC<TimeSlotModalProps> = ({
 };
 
 export default TimeSlotModal;
-

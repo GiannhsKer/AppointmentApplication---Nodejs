@@ -1,46 +1,25 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import './Map.css';
 
-// Fix for default marker icon in React-Leaflet
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-});
-
 interface MapProps {
-  latitude: number;
-  longitude: number;
-  address: string;
+  query: string; // what Google Maps searches for, e.g. the shop's address
 }
 
-const Map: React.FC<MapProps> = ({ latitude, longitude, address }) => {
+// Google Maps embed (no API key needed for the basic search embed).
+const Map: React.FC<MapProps> = ({ query }) => {
+  const src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=17&hl=el&output=embed`;
+
   return (
     <div className="map-container">
-      <h2 className="map-title">📍 Find Us</h2>
-      <MapContainer
-        center={[latitude, longitude]}
-        zoom={15}
-        style={{ height: '400px', width: '100%', borderRadius: '8px' }}
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <Marker position={[latitude, longitude]}>
-          <Popup>
-            <strong>Raw Chisel Barbershop</strong>
-            <br />
-            {address}
-          </Popup>
-        </Marker>
-      </MapContainer>
+      <iframe
+        className="map"
+        src={src}
+        title="Χάρτης: RawChisel Barbershop"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        allowFullScreen
+      />
     </div>
   );
 };
 
 export default Map;
-

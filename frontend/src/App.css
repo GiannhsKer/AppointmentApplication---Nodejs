@@ -1,119 +1,117 @@
-.app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  background: rgba(11, 11, 11, 0.92);
+  backdrop-filter: saturate(140%) blur(8px);
+  border-bottom: 1px solid var(--line-dark);
 }
 
-.app-header {
-  background: var(--raw-black);
-  border-bottom: 3px solid var(--raw-red);
-  padding: 1.5rem 2rem;
-  box-shadow: 0 4px 6px rgba(220, 38, 38, 0.3);
-}
-
-.header-content {
-  max-width: 1200px;
-  margin: 0 auto;
+.site-header .container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  gap: 1rem;
+  height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 44px;
+  height: 44px;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The logo files are black on a light grey (#f7f7f7) background.
+   On black: lift the grey to white, invert to pure black, then `screen` drops the background. */
+.logo-on-dark {
+  filter: brightness(1.04) invert(1);
+  mix-blend-mode: screen;
+}
+/* ---------- Top: large logo with the shop line to its right ---------- */
+.top-brand {
+  padding: 1.5rem 0 0.5rem;
+}
+
+.top-brand .container {
+  display: flex;
+  align-items: center;
   gap: 1rem;
 }
 
-.logo {
-  font-size: 2.5rem;
-  font-weight: bold;
-  color: var(--raw-white);
-  text-shadow: 2px 2px 4px rgba(220, 38, 38, 0.5);
+.top-brand-logo {
+  width: 84px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.top-brand-text {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.logo-emoji {
-  font-size: 1.5rem;
-  filter: drop-shadow(0 0 3px var(--raw-red));
+.top-brand-city {
+  color: var(--fg-muted);
+  font-weight: 500;
+  font-size: 0.6em;
+  letter-spacing: 0.22em;
+  margin-top: 0.35rem;
 }
 
-.tagline {
-  color: var(--raw-white);
-  font-size: 1rem;
-  opacity: 0.9;
+@media (min-width: 720px) {
+  .top-brand {
+    padding: 2rem 0 0.5rem;
+  }
+
+  .top-brand .container {
+    gap: 1.5rem;
+  }
+
+  .top-brand-logo {
+    width: 124px;
+  }
+
+  .top-brand-text {
+    font-size: 2.4rem;
+  }
 }
 
-.logout-btn {
-  background: var(--raw-red);
-  color: var(--raw-white);
-  border: 2px solid var(--raw-red);
-  padding: 0.5rem 1.5rem;
-  border-radius: 4px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s;
+/* ---------- Sections ---------- */
+.section {
+  padding: 3.5rem 0;
 }
 
-.logout-btn:hover {
-  background: transparent;
-  color: var(--raw-red);
-  transform: scale(1.05);
+.section-booking {
+  padding-top: 1.5rem;
 }
 
-.app-main {
+.section-head {
+  margin-bottom: 2rem;
+}
+
+/* ---------- Admin ---------- */
+.admin-main {
   flex: 1;
-  max-width: 1200px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 2rem;
+  padding: 2rem 0 3rem;
 }
 
-.calendar-section,
-.map-section {
-  margin-bottom: 3rem;
-}
-
-.section-title {
-  font-size: 2rem;
-  color: var(--raw-white);
-  margin-bottom: 0.5rem;
-  text-shadow: 1px 1px 2px var(--raw-red);
-}
-
-.section-subtitle {
-  color: var(--raw-white);
-  opacity: 0.8;
-  margin-bottom: 1.5rem;
-}
-
-.loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  font-size: 1.5rem;
-  color: var(--raw-white);
-}
-
-/* Decorative elements */
-.app-main::before {
-  content: '⚒️';
-  position: fixed;
-  top: 10%;
-  left: 5%;
-  font-size: 3rem;
-  opacity: 0.1;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.app-main::after {
-  content: '🔨';
-  position: fixed;
-  bottom: 20%;
-  right: 5%;
-  font-size: 3rem;
-  opacity: 0.1;
-  z-index: 0;
-  pointer-events: none;
-}

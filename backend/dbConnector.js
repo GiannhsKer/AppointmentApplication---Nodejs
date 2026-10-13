@@ -1,9 +1,12 @@
 const mongoose = require('mongoose');
 
-// MongoDB connection for appointments
+// MongoDB connection for appointments. The address comes only from MONGO_URI in backend/.env.
 const connectMongo = async () => {
+  const mongoUri = process.env.MONGO_URI;
+  if (!mongoUri) {
+    throw new Error('MONGO_URI is not set: add the MongoDB connection string to backend/.env');
+  }
   try {
-    const mongoUri = process.env.MONGO_URI || `mongodb://${process.env.MONGO_HOST || 'localhost'}:${process.env.MONGO_PORT || '27017'}/${process.env.MONGO_DATABASE || 'appointments'}`;
     await mongoose.connect(mongoUri);
     console.log('Connected to MongoDB');
   } catch (err) {
