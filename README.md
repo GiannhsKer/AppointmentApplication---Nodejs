@@ -1,4 +1,4 @@
-# Raw Chisel Appointments Application
+# rawchisel-booking
 
 Appointment booking website for the Raw Chisel barbershop in Kozani. Customers pick a day and a 20-minute time slot and pay online through Revolut; the shop's admin manages appointments and closed days from a private page. Built with Node.js, Express and MongoDB, and a React + TypeScript frontend. The site is in Greek.
 
@@ -121,7 +121,17 @@ How it works: submitting the booking pop-up holds the slot for 20 minutes and cr
 ## Deployment notes
 
 - Serve both the site and the API over **HTTPS**: Basic authentication sends the admin password with every admin request.
-- Configure the web server to serve `index.html` for unknown paths, so that `/admin` works.
+- **Frontend:** every push to `main` publishes it to GitHub Pages through `.github/workflows/deploy.yml`, at `https://giannisker.github.io/rawchisel-booking/` (admin page at `/rawchisel-booking/admin`).
+- **Backend:** GitHub Pages only serves static files, so the API and MongoDB must be hosted elsewhere.
+
+One-time setup:
+
+1. The GitHub repository must be named `rawchisel-booking`. If it is renamed or gets its own domain, update `base` in `frontend/vite.config.ts`.
+2. In the repository's Settings > Pages, set Source to **GitHub Actions**.
+3. In Settings > Secrets and variables > Actions > Variables, add `VITE_API_BASE_URL` with the public API address, such as `https://<api-host>/api/v1`. The workflow stops if it is missing. The value is visible in the published site, so never put a secret in it.
+4. On the API server, set the variables from `backend/.env`, with `CLIENT_ORIGIN=https://giannisker.github.io/rawchisel-booking` (including the path: Revolut sends customers back there).
+
+The workflow copies `index.html` to `404.html`, so that `/admin` works. On another web server, serve `index.html` for unknown paths.
 
 ---
 

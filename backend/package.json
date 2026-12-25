@@ -1,5 +1,5 @@
 {
-  "name": "RawChisel-Appointment-App",
+  "name": "rawchisel-booking",
   "version": "1.0.0",
   "description": "RawChisel appointment application backend",
   "main": "app.js",

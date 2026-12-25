@@ -12,7 +12,8 @@ const { scheduleCleanup } = require('./cleanup');
 // middleware
 
 app.use(cors({
-  origin: clientOrigin(),
+  // Browsers send only scheme and host, so drop the path (GitHub Pages: /rawchisel-booking).
+  origin: new URL(clientOrigin()).origin,
   methods: ['GET', 'POST', 'PATCH', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));

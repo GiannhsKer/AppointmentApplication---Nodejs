@@ -11,7 +11,7 @@ const PublicPage: React.FC = () => {
       <header className="site-header">
         <div className="container">
           <div className="brand" aria-label="RawChisel Barbershop">
-            <img src="/favicon-192.png" alt="" className="logo-on-dark" />
+            <img src={`${import.meta.env.BASE_URL}favicon-192.png`} alt="" className="logo-on-dark" />
             <span className="brand-name">RawChisel</span>
           </div>
         </div>

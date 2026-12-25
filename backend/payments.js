@@ -19,7 +19,7 @@ const trialEnabled = () => String(process.env.TRIAL || '').trim().toLowerCase() 
 const secretKey = () => trialEnabled() ? process.env.REVOLUT_SANDBOX_SECRET_KEY : process.env.REVOLUT_SECRET_KEY
 const baseUrl = () => trialEnabled() ? SANDBOX_URL : (process.env.REVOLUT_API_URL || LIVE_URL).replace(/\/+$/, '')
 
-// Public site address (CORS origin and where Revolut sends customers back).
+// Public site address, including any path (CORS origin and where Revolut sends customers back).
 const clientOrigin = () => (process.env.CLIENT_ORIGIN || 'http://localhost:5173').replace(/\/+$/, '')
 
 // Where Revolut sends the customer after paying: the booking page with `?booking=<id>`.

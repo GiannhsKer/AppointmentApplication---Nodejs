@@ -10,7 +10,7 @@ const Footer: React.FC = () => {
       <div className="container footer-content">
         <div className="footer-info">
           <div className="footer-brand">
-            <img src="/favicon-192.png" alt="" className="footer-logo logo-on-dark" />
+            <img src={`${import.meta.env.BASE_URL}favicon-192.png`} alt="" className="footer-logo logo-on-dark" />
             <div>
               <p className="footer-name">RawChisel Barbershop</p>
               <p className="footer-muted">Κοζάνη</p>
