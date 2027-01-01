@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;
+  readonly VITE_DEMO?: string;
 }
 
 // moment's ESM build (see Calendar.tsx): same API and types as 'moment'.

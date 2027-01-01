@@ -1,6 +1,9 @@
 // Set VITE_API_BASE_URL (e.g. in frontend/.env.production) when the API is not on localhost:5000.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api/v1';
 
+// Demo builds have no backend: demoApi.ts answers every request in the browser.
+export const IS_DEMO = import.meta.env.VITE_DEMO === 'true';
+
 export interface Appointment {
   _id: string;
   name: string;
@@ -82,6 +85,11 @@ class ApiService {
     options: RequestInit = {}
   ): Promise<T> {
     const auth = readAuth();
+    if (IS_DEMO) {
+      const { demoRequest } = await import('./demoApi');
+      return (await demoRequest(endpoint, options, auth !== null)) as T;
+    }
+
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
       ...(auth && { Authorization: auth }),
@@ -123,7 +131,7 @@ class ApiService {
   async login(username: string, password: string): Promise<void> {
     const auth = basicAuth(username, password);
     await this.request<{ username: string }>('/admin/session', { headers: { Authorization: auth } });
-    sessionStorage.setItem(AUTH_KEY, auth);
+    sessionStorage.setItem(AUTH_KEY, IS_DEMO ? 'demo' : auth); // never keep what was typed into a demo
   }
 
   logout(): void {

@@ -1,0 +1,11 @@
+.demo-notice {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin-top: auto;
+  padding: 0.6rem 1rem;
+  background: #f2c94c;
+  color: #111111;
+  font-size: 0.875rem;
+  text-align: center;
+}

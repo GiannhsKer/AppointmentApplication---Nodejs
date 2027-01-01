@@ -128,8 +128,16 @@ One-time setup:
 
 1. The GitHub repository must be named `rawchisel-booking`. If it is renamed or gets its own domain, update `base` in `frontend/vite.config.ts`.
 2. In the repository's Settings > Pages, set Source to **GitHub Actions**.
-3. In Settings > Secrets and variables > Actions > Variables, add `VITE_API_BASE_URL` with the public API address, such as `https://<api-host>/api/v1`. The workflow stops if it is missing. The value is visible in the published site, so never put a secret in it.
+3. In Settings > Secrets and variables > Actions > Variables, add `VITE_API_BASE_URL` with the public API address, such as `https://<api-host>/api/v1`. Without it, the site is published as a demo (see below). The value is visible in the published site, so never put a secret in it.
 4. On the API server, set the variables from `backend/.env`, with `CLIENT_ORIGIN=https://giannisker.github.io/rawchisel-booking` (including the path: Revolut sends customers back there).
+
+### Demo without a backend
+
+While `VITE_API_BASE_URL` is not set, the workflow publishes a demo: bookings and the admin page work entirely in the browser, with made-up appointments and no payment. Nothing is sent or saved, and everything resets when the page reloads. `/admin` accepts any username and password. A yellow strip tells visitors that it is a demo.
+
+To go live, add `VITE_API_BASE_URL` and run the workflow again. To try the demo locally, run `npm run dev` in `frontend/` with `VITE_DEMO=true` in `frontend/.env.local`.
+
+The demo's opening hours are in `frontend/src/services/demoApi.ts`, a copy of the rules in `backend/schedule.js`.
 
 The workflow copies `index.html` to `404.html`, so that `/admin` works. On another web server, serve `index.html` for unknown paths.
 

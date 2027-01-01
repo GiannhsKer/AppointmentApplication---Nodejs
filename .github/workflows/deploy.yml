@@ -37,14 +37,15 @@ jobs:
         run: npm run lint
 
       # The API is hosted separately; its address is a repository variable
-      # (Settings > Secrets and variables > Actions > Variables).
+      # (Settings > Secrets and variables > Actions > Variables). Without it, the site is
+      # published as a demo that runs in the browser and saves nothing.
       - name: Build
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: |
           if [ -z "$VITE_API_BASE_URL" ]; then
-            echo "::error::Set the VITE_API_BASE_URL repository variable to the public API address."
-            exit 1
+            echo "::notice::VITE_API_BASE_URL is not set: publishing the demo version, without a backend."
+            export VITE_DEMO=true
           fi
           npm run build
 
